@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Spin Wheel</title>
+<style>
+  body {
+    font-family: system-ui, Arial;
+    display: flex;
+    justify-content: center;
+    padding: 20px;
+  }
+  canvas { max-width: 100%; }
+  button {
+    width: 100%;
+    padding: 12px;
+    margin-top: 12px;
+    font-weight: 600;
+  }
+</style>
+</head>
+<body>
+
+<div style="max-width:420px">
+  <canvas id="wheel" width="360" height="360"></canvas>
+  <button onclick="spin()">SPIN</button>
+  <p id="result"></p>
+</div>
+
+<script>
+const prizes = ["10% OFF","FREE SHIP","TRY AGAIN","5% OFF","BONUS","15% OFF"];
+const colors = ["#fca5a5","#fde68a","#bbf7d0","#bfdbfe","#ddd6fe","#fecaca"];
+
+const canvas = document.getElementById("wheel");
+const ctx = canvas.getContext("2d");
+const r = canvas.width/2;
+let angle = 0;
+
+function draw() {
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  prizes.forEach((p,i)=>{
+    ctx.beginPath();
+    ctx.moveTo(r,r);
+    ctx.arc(r,r,r,angle+i*2*Math.PI/prizes.length,
+      angle+(i+1)*2*Math.PI/prizes.length);
+    ctx.fillStyle = colors[i];
+    ctx.fill();
+  });
+}
+draw();
+
+function spin(){
+  const spinAngle = Math.random()*2000+2000;
+  let start = angle;
+  let end = angle + spinAngle*Math.PI/180;
+  let t = 0;
+  const anim = setInterval(()=>{
+    t+=0.05;
+    angle = start + (end-start)*t;
+    draw();
+    if(t>=1){
+      clearInterval(anim);
+      const index = Math.floor(
+        ((2*Math.PI-angle%(2*Math.PI))/(2*Math.PI))*prizes.length
+      )%prizes.length;
+      document.getElementById("result").innerText =
+        "You got: "+prizes[index];
+    }
+  },16);
+}
+</script>
+
+</body>
+</html>
